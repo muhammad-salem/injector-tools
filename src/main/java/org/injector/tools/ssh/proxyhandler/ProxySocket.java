@@ -3,7 +3,6 @@ package org.injector.tools.ssh.proxyhandler;
 import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Proxy;
 import com.jcraft.jsch.SocketFactory;
-import com.trilead.ssh2.ProxyData;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.injector.tools.speed.NetworkMonitorSpeed;
@@ -18,7 +17,7 @@ import java.util.Objects;
 
 @Slf4j
 @Setter
-public abstract class ProxySocket implements Proxy, ProxyData {
+public abstract class ProxySocket implements Proxy {
     protected String proxyHost;
     protected int proxyPort;
     protected InputStream in;
@@ -37,31 +36,16 @@ public abstract class ProxySocket implements Proxy, ProxyData {
         this.monitorSpeed = Objects.requireNonNullElseGet(monitorSpeed, NetworkMonitorSpeed::new);
     }
 
-    @Override
-    public Socket openConnection(String hostname, int port, int timeout) throws IOException {
-        connect(null, hostname, port, timeout);
-        return socket;
-    }
-
     public abstract Socket openSocketConnection(String hostname, int port, int timeout) throws IOException, JSchException;
 
     @Override
     public void connect(SocketFactory socket_factory, String host, int port, int timeout) {
         try {
-//			if (socket_factory == null) {
             log.info("create proxy socket");
             var directSocket = this.openSocketConnection(host, port, timeout);
             this.socket = new MonitorSocketWrapper(directSocket, monitorSpeed);
             this.in = socket.getInputStream();
             this.out = socket.getOutputStream();
-//			} else {
-//				log.info("create proxy socket using 'socket_factory'");
-//				var directSocket = socket_factory.createSocket(host, port);
-//				this.socket = new MonitorSocketWrapper(directSocket, monitorSpeed);
-//				this.in = socket_factory.getInputStream(socket);
-//		        this.out = socket_factory.getOutputStream(socket);
-//			}
-
         } catch (Exception e) {
             log.info("{} creating proxy socket: [{}]", "Error", e.getMessage());
         }

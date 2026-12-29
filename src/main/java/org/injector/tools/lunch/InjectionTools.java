@@ -7,7 +7,6 @@ import org.injector.tools.config.SSHConfig;
 import org.injector.tools.config.type.SSHProxyType;
 import org.injector.tools.proxy.LocalProxy;
 import org.injector.tools.ssh.jsch.JschSSHClient;
-import org.injector.tools.ssh.trilead.SSHForwardClient;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,7 +19,6 @@ public class InjectionTools {
     private final Config config;
     private final ExecutorService executor;
 
-    private SSHForwardClient ssh;
     private LocalProxy localProxy;
     private JschSSHClient jschSSHClient;
 
@@ -33,13 +31,6 @@ public class InjectionTools {
         if (config.getLocalProxyConfig().isAllowToRun()) {
             log.info("Local Proxy is allowed to start");
             localProxy = new LocalProxy(config.getLocalProxyConfig());
-
-//			localProxy.initSelectorService();
-//			localProxy.initLocalProxy();
-//			localProxy.checkProxyServer();
-//			localProxy.registerLocalServerToSelector();
-//			localProxy.start();
-//			executor.submit(localProxy);
         } else {
             log.info("Local Proxy is not allowed to start");
         }
@@ -47,14 +38,9 @@ public class InjectionTools {
     }
 
     public void startLocalProxyService(LocalProxyConfig localProxyConfig) {
-
-
         if (config.getLocalProxyConfig().isAllowToRun()) {
             localProxy = new LocalProxy(localProxyConfig, config.getHostProxyConfig());
             localProxy.checkProxyServer();
-//			localProxy.setDaemon(true);
-//			localProxy.start();
-//			executor.submit(localProxy);
         } else {
             log.info("Local Proxy is not allowed to start");
         }
@@ -70,8 +56,6 @@ public class InjectionTools {
         }
 
         jschSSHClient = new JschSSHClient(config);
-//		jschSSHClient.addSuccessListener(jschSSHClient.getMonitorSpeed()::start);
-//		jschSSHClient.start();
         executor.submit(jschSSHClient.getMonitorSpeed()::start);
         var maxRetry = new AtomicInteger(config.getMaxRetries());
         Supplier<Boolean> keepRetry = (maxRetry.get() <= 0)
@@ -97,24 +81,6 @@ public class InjectionTools {
                 log.info("try to connect... (try count: {})", maxRetry.get());
             }
         });
-//		jschSSHClient.addSuccessListener(()-> executor.submit(jschSSHClient.getMonitorSpeed()::start));
-    }
-
-    public void StartSSHService() {
-        StartSSHService(config.getSshConfig());
-    }
-
-    public void StartSSHService(SSHConfig sshConfig) {
-        ssh = new SSHForwardClient(sshConfig);
-//		ssh.setDaemon(true);
-
-        ssh.addSuccessListener(ssh.getNetworkMonitorSpeed()::start);
-//		ssh.addErrorListener(ssh.getNetworkMonitorSpeed()::stop);
-
-        ssh.addErrorListener(ssh::clearListeners);
-//		ssh.addStopListener(ssh::reStart);
-
-        ssh.start();
     }
 
 }

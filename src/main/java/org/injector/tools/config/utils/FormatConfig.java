@@ -19,7 +19,7 @@ public class FormatConfig {
         temp += formatConfig.toString(config.getHostProxyConfig());
         temp += formatConfig.toString(config.getSshConfig());
 
-        temp += "**\n" + config.getVersion() + " 2017-2026 © \n";
+        temp += "**\n" + config.getVersion() + " 2017-2027 © \n";
         temp += formatConfig.getStringMiddle("========", 67, '=') + "\n";
 
         return temp;
@@ -38,7 +38,7 @@ public class FormatConfig {
         temp += formatConfig.toStringLimit(config.getSshConfig());
 
         temp += "**\n**" + formatConfig.getStringMiddle("        ", 39, ' ');
-        temp += "   " + config.getVersion() + " 2017-2026 © \n";
+        temp += "   " + config.getVersion() + " 2017-2027 © \n";
 
         temp += formatConfig.getStringMiddle("========", 67, '=') + "\n";
 

@@ -1,14 +1,11 @@
 package org.injector.tools.utils;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.injector.tools.config.utils.ManageConfig;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Files;
 
 @Slf4j
 public class R {
@@ -63,20 +60,16 @@ public class R {
     public static void InitDirs() {
 
         File creator = new File(ConfigPath);
-        MKdir(creator);
+        mkdir(creator);
         creator = new File(CachePath);
-        MKdir(creator);
+        mkdir(creator);
         creator = new File(PolipoCache);
-        MKdir(creator);
-//        creator.setReadable(true,false);
-//        creator.setWritable(true,false );
+        mkdir(creator);
     }
 
-    private static void MKdir(File creator) {
+    private static void mkdir(File creator) {
         try {
-            FileUtils.forceMkdir(creator);
-//			Files.setAttribute(creator.toPath(), "dos:hidden", true);
-//			Files.setAttribute(creator.getParentFile().toPath(), "dos:hidden", true);
+            Files.createDirectory(creator.toPath());
         } catch (Exception e) {
             if (e instanceof IOException) {
                 System.err.println("Can't make hidden");
@@ -89,110 +82,12 @@ public class R {
     /* ========================================================================= */
     /* ======================== Resources Methods onSave ======================= */
 
-    public static void ReadConfig() {
-        String temp = Utils.fromJson(StaticPoint, String.class);
-        if (temp != null) {
-            R.ConfigJsonFile = temp;
-        }
-        ManageConfig.readConfig(ConfigJsonFile);
-    }
-
     public static void writeConfigFiles() {
         Utils.toJsonFile(StaticPoint, ConfigJsonFile);
         ManageConfig.writeConfig(ConfigJsonFile);
     }
 
-
-    public static void DeleteTemp() {
-        File temp = new File(ConfigPath);
-        try {
-            delete(temp);
-        } catch (IOException e) {
-            System.out.println("Can't delete Files");
-        }
-    }
-
-    public static void delete(File file) throws IOException {
-
-        if (file.isDirectory()) {
-
-            // directory is empty, then delete it
-            if (file.list().length == 0) {
-
-                file.delete();
-//				System.out.println("Delete Directory : "+ file.getAbsolutePath());
-
-            } else {
-
-                // list all the directory contents
-                String[] files = file.list();
-
-                for (String temp : files) {
-                    // construct the file structure
-                    File fileDelete = new File(file, temp);
-
-                    // recursive delete
-                    delete(fileDelete);
-                }
-
-                // check the directory again, if empty then delete it
-                if (file.list().length == 0) {
-                    file.delete();
-//					System.out.println("Delete Directory : "+ file.getAbsolutePath());
-                }
-            }
-
-        } else {
-            // if file, then delete it
-            file.delete();
-//			System.out.println("Delete File : " + file.getAbsolutePath());
-        }
-    }
-
-    public static void openInProcess(String str) {
-        List<String> list = new ArrayList<String>();
-
-        if (PlatformUtil.isLinux()) {
-            list.add("xdg-open");
-            list.add(str);
-        } else if (PlatformUtil.isWindows()) {
-            list.add("start");
-            list.add(str);
-        } else if (PlatformUtil.isMac()) {
-            list.add("open");
-            list.add(str);
-        }
-        ProcessBuilder builder = new ProcessBuilder(list);
-        try {
-            Process process = builder.start();
-            log.info("start new process: {}", process);
-        } catch (IOException e) {
-            log.error("error in open Application", e);
-        }
-
-    }
-
-    public static void SAVE_CHANGES() {
-//		ConfigurationManager.updateConfig();
-        writeConfigFiles();
-    }
-
-    public static void releaseLockFile() {
-        FileUtils.deleteQuietly(new File(LockFile));
-    }
-
-    public static void initFileLock() {
-        try {
-            File file = new File(LockFile);
-            FileUtils.writeStringToFile(file, " -- Start App" + System.currentTimeMillis() + "\n", Charset.defaultCharset(), true);
-        } catch (Exception ignored) {
-        }
-    }
-
-
     public static void Save_Changes_Progress() {
-
-//		ConfigurationManager.updateConfig();
         writeConfigFiles();
     }
 

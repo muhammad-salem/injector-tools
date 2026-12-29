@@ -17,7 +17,6 @@ public class InjectHttpProxy extends DirectInjectProxy {
         super(proxyHost, proxyPort, payload, monitorSpeed);
     }
 
-    @Override
     public Socket openConnection(String hostname, int port, int timeout) throws IOException {
 
         //setup proxy wrapper socket

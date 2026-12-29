@@ -1,7 +1,6 @@
 package org.injector.tools.ssh.proxyhandler;
 
 import com.jcraft.jsch.JSchException;
-import com.trilead.ssh2.HTTPProxyException;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.injector.tools.speed.NetworkMonitorSpeed;
@@ -122,7 +121,7 @@ public class HttpProxy extends ProxySocket {
             throw new IOException("The proxy wrapper did not send back a valid HTTP response.");
 
         if (errorCode != 200) {
-            throw new HTTPProxyException(httpResponse.substring(13), errorCode);
+            throw new RuntimeException(httpResponse.substring(13) + ", error code" +  errorCode);
         }
 
         /* OK, read until empty line */

@@ -75,15 +75,18 @@ public class NioSslClient extends NioSslPeer implements Closeable {
 
         SSLContext context = SSLUtils.getSSLContext();
         this.engine = context.createSSLEngine(remoteAddress, port);
-        this.engine.setUseClientMode(true);
 
         if (sniHostName != null && !sniHostName.isBlank()) {
+            this.engine = context.createSSLEngine(sniHostName, port);
             SSLParameters sslParams = this.engine.getSSLParameters();
             var serverName = new SNIHostName(sniHostName);
             sslParams.setServerNames(List.of(serverName));
             log.info("Use SNI Host Name: {}", sniHostName);
             this.engine.setSSLParameters(sslParams);
+        } else {
+            this.engine = context.createSSLEngine(remoteAddress, port);
         }
+        this.engine.setUseClientMode(true);
 
         SSLSession session = engine.getSession();
         myAppData = ByteBuffer.allocate(session.getApplicationBufferSize());

@@ -3,14 +3,14 @@ package org.injector.tools.utils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.util.Enumeration;
 
@@ -94,18 +94,10 @@ public class Utils {
 
     public static boolean writeJson(String filename, String json) {
         try {
-            File file = new File(filename);
-            FileUtils.write(file, json, StandardCharsets.UTF_8);
-//			if(!file.getParentFile().exists()) {
-//				FileUtils.forceMkdir(new File(filename).getParentFile());
-//			}
-//			FileWriter writer = new FileWriter(filename);
-//			writer.write(json);
-//			writer.close();
+            Files.writeString(Path.of(filename), json);
         } catch (Exception e) {
             return false;
         }
-        // System.out.println(json);
         return true;
     }
 
@@ -365,20 +357,4 @@ public class Utils {
         return false;
     }
 
-    public static <T> InputStream getResourceAsStream(Class<T> class1, String res) {
-        return class1.getResourceAsStream(res);
-    }
-
-    public static <T> URL getResource(Class<T> class1, String res) {
-        return class1.getResource(res);
-    }
-
-    public static void Copy(URL source, File destination) {
-        try {
-            FileUtils.copyURLToFile(source, destination);
-
-        } catch (IOException e) {
-            log.error("failed to copy file: [{}]", source);
-        }
-    }
 }
